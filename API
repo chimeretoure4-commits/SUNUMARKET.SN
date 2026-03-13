@@ -1,0 +1,136 @@
+# 📡 Documentation API — SUNUMARKET
+
+Base URL : `http://localhost:5000/api/v1`
+
+---
+
+## 🔐 Authentification
+
+Toutes les routes protégées nécessitent un header :
+```
+Authorization: Bearer <votre_token_jwt>
+```
+
+### POST `/auth/register`
+Créer un compte utilisateur.
+
+**Body :**
+```json
+{
+  "nom": "Mamadou Diallo",
+  "email": "mamadou@example.com",
+  "telephone": "+221771234567",
+  "mot_de_passe": "MotDePasse123!",
+  "role": "acheteur"  // "acheteur" | "vendeur"
+}
+```
+
+**Réponse :**
+```json
+{
+  "success": true,
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "utilisateur": { "id": "...", "nom": "Mamadou Diallo", "email": "..." }
+}
+```
+
+### POST `/auth/login`
+Se connecter.
+
+**Body :**
+```json
+{
+  "email": "mamadou@example.com",
+  "mot_de_passe": "MotDePasse123!"
+}
+```
+
+---
+
+## 🛍️ Produits
+
+### GET `/produits`
+Lister tous les produits.
+
+**Query params :**
+| Paramètre | Type | Description |
+|-----------|------|-------------|
+| `page` | number | Numéro de page (défaut: 1) |
+| `limite` | number | Résultats par page (défaut: 20) |
+| `categorie` | string | Filtrer par catégorie |
+| `ville` | string | Filtrer par ville |
+| `prix_min` | number | Prix minimum |
+| `prix_max` | number | Prix maximum |
+| `recherche` | string | Recherche par mot-clé |
+
+### POST `/produits` 🔒
+Créer une annonce (vendeur requis).
+
+**Body :**
+```json
+{
+  "titre": "iPhone 14 Pro",
+  "description": "Très bon état, vendu avec accessoires",
+  "prix": 450000,
+  "devise": "XOF",
+  "categorie": "electronique",
+  "ville": "Dakar",
+  "images": ["url1", "url2"],
+  "etat": "occasion"
+}
+```
+
+### GET `/produits/:id`
+Détail d'un produit.
+
+### PUT `/produits/:id` 🔒
+Modifier un produit (propriétaire requis).
+
+### DELETE `/produits/:id` 🔒
+Supprimer un produit.
+
+---
+
+## 🏪 Boutiques
+
+### GET `/boutiques`
+Lister les boutiques.
+
+### POST `/boutiques` 🔒
+Créer une boutique (abonnement premium requis).
+
+### GET `/boutiques/:id`
+Détail d'une boutique avec ses produits.
+
+---
+
+## 💳 Paiements
+
+### POST `/paiements/boost`
+Booster une annonce (payant).
+
+**Body :**
+```json
+{
+  "produit_id": "...",
+  "duree_jours": 7,
+  "methode": "wave"  // "wave" | "orange_money" | "paydunya"
+}
+```
+
+### POST `/paiements/premium`
+Souscrire à un abonnement premium.
+
+---
+
+## 📊 Codes de réponse
+
+| Code | Signification |
+|------|---------------|
+| 200 | Succès |
+| 201 | Créé avec succès |
+| 400 | Requête invalide |
+| 401 | Non authentifié |
+| 403 | Accès refusé |
+| 404 | Non trouvé |
+| 500 | Erreur serveur |

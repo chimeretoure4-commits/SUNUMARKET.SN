@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SUNUMARKET — La marketplace du Sénégal. Achetez, vendez, grandissez ensemble." />
+  <title>SUNUMARKET 🛒 — La marketplace du Sénégal</title>
+  
+  <!-- Préconnexion pour les ressources externes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  
+  <!-- Styles critiques en ligne pour éviter le rendu bloquant -->
+  <style>
+    /* Loader minimal pour le chargement initial */
+    #loader { position:fixed; inset:0; background:#0a0f0d; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; z-index:9999; }
+    .loader-logo { font-family:system-ui,-apple-system,sans-serif; font-size:2.4rem; font-weight:800; letter-spacing:-1px; color:#fff; }
+    .loader-market { color:#22c55e; }
+    .loader-bar { width:180px; height:3px; background:rgba(255,255,255,.1); border-radius:99px; overflow:hidden; }
+    .loader-fill { height:100%; background:linear-gradient(90deg,#16a34a,#f59e0b); border-radius:99px; animation:loadFill 1.6s ease forwards; }
+    @keyframes loadFill { from{width:0} to{width:100%} }
+  </style>
+  
+  <!-- Feuille de style principale -->
+  <link rel="stylesheet" href="style.css" />
+  
+  <!-- Polices avec display=swap pour éviter le blocage du rendu -->
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" /></noscript>
+</head>
+<body>
+
+  <!-- LOADER -->
+  <div id="loader">
+    <div class="loader-logo">
+      <span class="loader-sunu">SUNU</span><span class="loader-market">MARKET</span>
+    </div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+
+  <!-- NAVBAR -->
+  <header id="navbar">
+    <nav class="nav-inner">
+      <a href="#" class="nav-logo">
+        <div class="logo-icon">🛒</div>
+        <span><b>SUNU</b>MARKET</span>
+      </a>
+      <div class="nav-search">
+        <input type="text" id="searchInput" placeholder="Rechercher un produit, une boutique..." oninput="afficherSuggestions(this.value)" />
+        <button class="search-btn" onclick="rechercherProduits()" aria-label="Rechercher">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </button>
+        <div id="searchSuggestions" class="search-suggestions"></div>
+      </div>
+      <div class="nav-actions">
+        <button class="nav-btn" onclick="ouvrirModal('modalVille')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="villeSelectionnee">Dakar</span>
+        </button>
+        <button class="nav-btn panier-btn" onclick="ouvrirModal('modalPanier')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="panier-badge" id="panierCount">0</span>
+        </button>
+        <button class="btn-connexion" onclick="ouvrirModal('modalAuth')">Se connecter</button>
+        <button class="btn-vendre" onclick="ouvrirModal('modalVendre')">+ Vendre</button>
+        <button class="nav-hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      </div>
+    </nav>
+    <div class="nav-categories" id="navCategories">
+      <div class="categories-inner">
+        <button class="cat-pill active" onclick="filtrerCategorie('tous', this)">🏠 Tous</button>
+        <button class="cat-pill" onclick="filtrerCategorie('electronique', this)">📱 Électronique</button>
+        <button class="cat-pill" onclick="filtrerCategorie('vetements', this)">👗 Mode</button>
+        <button class="cat-pill" onclick="filtrerCategorie('maison', this)">🏡 Maison</button>
+        <button class="cat-pill" onclick="filtrerCategorie('vehicules', this)">🚗 Véhicules</button>
+        <button class="cat-pill" onclick="filtrerCategorie('alimentation', this)">🥘 Alimentation</button>
+        <button class="cat-pill" onclick="filtrerCategorie('services', this)">🛠 Services</button>
+        <button class="cat-pill" onclick="filtrerCategorie('immobilier', this)">🏢 Immobilier</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-menu-close" onclick="toggleMenu()">✕</button>
+    <a href="#" class="mobile-logo"><b>SUNU</b>MARKET</a>
+    <nav class="mobile-nav-links">
+      <a href="#" onclick="ouvrirModal('modalAuth');toggleMenu()">🔐 Se connecter</a>
+      <a href="#" onclick="ouvrirModal('modalVendre');toggleMenu()">📦 Vendre un produit</a>
+      <a href="#" onclick="ouvrirModal('modalPanier');toggleMenu()">🛒 Mon panier</a>
+      <a href="#">❓ Aide & Support</a>
+      <a href="#">📣 Publicité</a>
+    </nav>
+  </div>
+
+  <main>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-bg">
+        <div class="hero-orb hero-orb-1"></div>
+        <div class="hero-orb hero-orb-2"></div>
+        <div class="hero-orb hero-orb-3"></div>
+        <div class="hero-grid"></div>
+      </div>
+      <div class="hero-content">
+        <div class="hero-badge"><span class="badge-dot"></span>🇸🇳 #1 Marketplace du Sénégal</div>
+        <h1 class="hero-title">Achète. Vends.<br/><span class="hero-title-accent">Grandis.</span></h1>
+        <p class="hero-subtitle">Plus de <strong>50 000 annonces</strong> en temps réel. Vendeurs vérifiés, paiement sécurisé via Wave & Orange Money.</p>
+        <div class="hero-search">
+          <div class="hero-search-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" id="heroSearchInput" placeholder="Que cherchez-vous ?" />
+            <select id="heroVilleSelect" onchange="changerVille()" aria-label="Sélectionner une ville">
+              <option>Dakar</option><option>Thiès</option><option>Saint-Louis</option>
+              <option>Ziguinchor</option><option>Kaolack</option><option>Touba</option><option>Mbour</option>
+            </select>
+            <button type="button" onclick="rechercherDepuisHero()">Rechercher</button>
+          </div>
+          <div class="hero-trending">
+            <span>Tendances :</span>
+            <a href="#">iPhone 14</a><a href="#">Laptop</a><a href="#">Voitures</a><a href="#">Location</a>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><span class="stat-num" data-target="50000">0</span><span class="stat-label">Annonces</span></div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat"><span class="stat-num" data-target="12000">0</span><span class="stat-label">Vendeurs</span></div>
+          <div class="hero-stat-divider"></div>
+          <div class="hero-stat"><span class="stat-num" data-target="14">0</span><span class="stat-label">Régions</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-phone">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="phone-header"><span>SUNUMARKET</span><span>🛒 3</span></div>
+            <div class="phone-product-preview">
+              <div class="preview-card"><div class="preview-img" style="background:linear-gradient(135deg,#22c55e22,#16a34a44)">📱</div><span>iPhone 14 Pro</span><b>450 000 F</b></div>
+              <div class="preview-card"><div class="preview-img" style="background:linear-gradient(135deg,#f59e0b22,#d9770644)">👗</div><span>Boubou brodé</span><b>35 000 F</b></div>
+              <div class="preview-card"><div class="preview-img" style="background:linear-gradient(135deg,#ef444422,#dc262644)">🚗</div><span>Toyota</span><b>6 500 000 F</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-floating-badge fb-1">✅ Vendeur vérifié</div>
+        <div class="hero-floating-badge fb-2">🔒 Paiement sécurisé</div>
+        <div class="hero-floating-badge fb-3">📦 Livraison rapide</div>
+      </div>
+    </section>
+
+    <!-- TRUST BAND -->
+    <section class="trust-band">
+      <div class="trust-inner">
+        <div class="trust-item"><span class="trust-icon">🔒</span><div><b>Paiement 100% sécurisé</b><span>Wave, Orange Money, Carte</span></div></div>
+        <div class="trust-sep"></div>
+        <div class="trust-item"><span class="trust-icon">✅</span><div><b>Vendeurs vérifiés</b><span>Identité & historique contrôlés</span></div></div>
+        <div class="trust-sep"></div>
+        <div class="trust-item"><span class="trust-icon">📞</span><div><b>Support 7j/7</b><span>WhatsApp & Téléphone</span></div></div>
+        <div class="trust-sep"></div>
+        <div class="trust-item"><span class="trust-icon">🚀</span><div><b>Livraison express</b><span>Dakar & banlieue sous 24h</span></div></div>
+      </div>
+    </section>
+
+    <!-- PRODUITS -->
+    <section class="section" id="sectionProduits">
+      <div class="container">
+        <div class="section-header">
+          <div><div class="section-tag">🔥 Populaire</div><h2 class="section-title">Annonces en vedette</h2></div>
+          <div class="section-controls">
+            <div class="filter-row">
+              <select id="trierPar" onchange="trierProduits()" aria-label="Trier les produits">
+                <option value="recent">Plus récents</option>
+                <option value="prix_asc">Prix croissant</option>
+                <option value="prix_desc">Prix décroissant</option>
+                <option value="populaire">Plus populaires</option>
+              </select>
+              <button class="btn-outline" onclick="ouvrirModal('modalFiltres')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                Filtres
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="products-grid" id="produitsGrid"></div>
+        <div class="load-more-wrap">
+          <button class="btn-load-more" id="btnLoadMore" onclick="chargerPlus()">
+            Voir plus d'annonces
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOUTIQUES -->
+    <section class="section section-dark">
+      <div class="container">
+        <div class="section-header">
+          <div><div class="section-tag section-tag-gold">⭐ Premium</div><h2 class="section-title">Boutiques officielles</h2></div>
+          <a href="#" class="voir-tout">Voir toutes →</a>
+        </div>
+        <div class="boutiques-grid" id="boutiquesGrid"></div>
+      </div>
+    </section>
+
+    <!-- COMMENT CA MARCHE -->
+    <section class="section section-how">
+      <div class="container">
+        <div class="section-center">
+          <div class="section-tag">Simple & Rapide</div>
+          <h2 class="section-title">Comment ça marche ?</h2>
+          <p class="section-subtitle">En 3 étapes, commencez à acheter ou vendre sur SUNUMARKET</p>
+        </div>
+        <div class="how-grid">
+          <div class="how-card"><div class="how-number">01</div><div class="how-icon">📝</div><h3>Créez votre compte</h3><p>Inscription gratuite en 30 secondes avec votre numéro de téléphone ou email.</p></div>
+          <div class="how-connector">→</div>
+          <div class="how-card"><div class="how-number">02</div><div class="how-icon">📸</div><h3>Publiez votre annonce</h3><p>Ajoutez des photos, une description et votre prix. Votre annonce est en ligne en 2 minutes.</p></div>
+          <div class="how-connector">→</div>
+          <div class="how-card"><div class="how-number">03</div><div class="how-icon">💸</div><h3>Recevez votre paiement</h3><p>Paiement sécurisé via Wave, Orange Money ou en espèces. Vous êtes protégé.</p></div>
+        </div>
+        <div class="how-cta"><button class="btn-primary-lg" onclick="ouvrirModal('modalAuth')">Commencer gratuitement</button></div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="section section-pricing">
+      <div class="container">
+        <div class="section-center">
+          <div class="section-tag section-tag-gold">💰 Monétisation</div>
+          <h2 class="section-title">Boostez votre visibilité</h2>
+          <p class="section-subtitle">Des options flexibles pour tous les vendeurs</p>
+        </div>
+        <div class="pricing-grid">
+          <div class="pricing-card">
+            <div class="pricing-header"><span class="pricing-icon">🆓</span><h3>Gratuit</h3><div class="pricing-price">0 F <small>/mois</small></div></div>
+            <ul class="pricing-features"><li>✅ 5 annonces actives</li><li>✅ Photos jusqu'à 5 images</li><li>✅ Chat avec acheteurs</li><li>❌ Mise en avant</li><li>❌ Boutique officielle</li></ul>
+            <button class="pricing-btn" onclick="ouvrirModal('modalAuth')">Commencer</button>
+          </div>
+          <div class="pricing-card pricing-featured">
+            <div class="pricing-badge">🔥 Populaire</div>
+            <div class="pricing-header"><span class="pricing-icon">🚀</span><h3>Boost</h3><div class="pricing-price">5 000 F <small>/semaine</small></div></div>
+            <ul class="pricing-features"><li>✅ Annonces illimitées</li><li>✅ Photos jusqu'à 15 images</li><li>✅ Position prioritaire</li><li>✅ Badge "Vérifié"</li><li>❌ Boutique officielle</li></ul>
+            <button class="pricing-btn pricing-btn-main" onclick="ouvrirModal('modalPaiement')">Booster maintenant</button>
+          </div>
+          <div class="pricing-card">
+            <div class="pricing-header"><span class="pricing-icon">🏪</span><h3>Premium</h3><div class="pricing-price">25 000 F <small>/mois</small></div></div>
+            <ul class="pricing-features"><li>✅ Boutique officielle dédiée</li><li>✅ Publicités locales ciblées</li><li>✅ Statistiques avancées</li><li>✅ Support prioritaire</li><li>✅ Badge "Premium"</li></ul>
+            <button class="pricing-btn" onclick="ouvrirModal('modalPaiement')">Devenir Premium</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TÉMOIGNAGES -->
+    <section class="section section-testimonials">
+      <div class="container">
+        <div class="section-center">
+          <div class="section-tag">❤️ Ils nous font confiance</div>
+          <h2 class="section-title">Ce que disent nos utilisateurs</h2>
+        </div>
+        <div class="testimonials-grid">
+          <div class="testimonial-card"><div class="testimonial-stars">★★★★★</div><p>"J'ai vendu mon téléphone en moins de 2 heures ! SUNUMARKET c'est vraiment simple et rapide."</p><div class="testimonial-author"><div class="author-avatar" style="background:#22c55e">M</div><div><b>Mamadou Diallo</b><span>Vendeur · Dakar</span></div></div></div>
+          <div class="testimonial-card testimonial-featured"><div class="testimonial-stars">★★★★★</div><p>"Ma boutique de tissus a doublé ses ventes grâce au plan Premium. Les publicités locales sont très efficaces !"</p><div class="testimonial-author"><div class="author-avatar" style="background:#f59e0b">A</div><div><b>Aminata Sarr</b><span>Boutique Premium · Thiès</span></div></div></div>
+          <div class="testimonial-card"><div class="testimonial-stars">★★★★★</div><p>"Le paiement Wave intégré change tout. Plus besoin de se déplacer, tout se fait en ligne en toute sécurité."</p><div class="testimonial-author"><div class="author-avatar" style="background:#8b5cf6">O</div><div><b>Ousmane Ndiaye</b><span>Acheteur · Saint-Louis</span></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP DOWNLOAD -->
+    <section class="section section-app">
+      <div class="container">
+        <div class="app-inner">
+          <div class="app-content">
+            <div class="section-tag">📱 Application Mobile</div>
+            <h2>SUNUMARKET dans votre poche</h2>
+            <p>Achetez, vendez et gérez vos annonces depuis votre smartphone. Disponible sur iOS et Android.</p>
+            <div class="app-buttons">
+              <button class="app-btn" onclick="afficherNotification('App Store bientôt disponible !','info')"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg><div><small>Télécharger sur</small><b>App Store</b></div></button>
+              <button class="app-btn" onclick="afficherNotification('Google Play bientôt disponible !','info')"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5v-17c0-.83.93-1.3 1.6-.8l14 8.5c.67.4.67 1.4 0 1.8l-14 8.5c-.67.5-1.6.03-1.6-.8z"/></svg><div><small>Disponible sur</small><b>Google Play</b></div></button>
+            </div>
+          </div>
+          <div class="app-visual">
+            <div class="app-phone-mockup">
+              <div class="app-screen">
+                <div class="app-screen-header">🛒 SUNUMARKET</div>
+                <div class="app-screen-search">🔍 Rechercher...</div>
+                <div class="app-screen-cats"><span>📱</span><span>👗</span><span>🏠</span><span>🚗</span></div>
+                <div class="app-screen-items">
+                  <div class="app-item"><div style="background:#22c55e22;border-radius:8px;height:60px;display:flex;align-items:center;justify-content:center;font-size:1.5rem">📱</div><small>iPhone 14</small></div>
+                  <div class="app-item"><div style="background:#f59e0b22;border-radius:8px;height:60px;display:flex;align-items:center;justify-content:center;font-size:1.5rem">👗</div><small>Boubou</small></div>
+                </div>
+                <div class="app-screen-nav"><span>🏠</span><span>🔍</span><span>➕</span><span>💬</span><span>👤</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="#" class="footer-logo"><b>SUNU</b>MARKET</a>
+            <p>La marketplace locale du Sénégal. Achetez et vendez en toute confiance.</p>
+            <div class="footer-social">
+              <a href="#" class="social-btn" onclick="afficherNotification('Facebook bientôt !','info')">f</a>
+              <a href="#" class="social-btn" onclick="afficherNotification('Instagram bientôt !','info')">📸</a>
+              <a href="#" class="social-btn" onclick="afficherNotification('WhatsApp bientôt !','info')">💬</a>
+            </div>
+          </div>
+          <div class="footer-col"><h4>Navigation</h4><a href="#">Accueil</a><a href="#">Toutes les annonces</a><a href="#">Boutiques</a><a href="#">Offres du jour</a></div>
+          <div class="footer-col"><h4>Vendeurs</h4><a href="#" onclick="ouvrirModal('modalVendre')">Publier une annonce</a><a href="#">Devenir Premium</a><a href="#">Guide du vendeur</a><a href="#">Statistiques</a></div>
+          <div class="footer-col"><h4>Aide</h4><a href="#">FAQ</a><a href="#">Nous contacter</a><a href="#">Signaler un problème</a><a href="#">Conditions d'utilisation</a></div>
+          <div class="footer-col">
+            <h4>Paiements acceptés</h4>
+            <div class="payment-methods"><span class="payment-badge">Wave</span><span class="payment-badge">Orange Money</span><span class="payment-badge">Carte</span><span class="payment-badge">PayDunya</span></div>
+            <div class="footer-newsletter"><input type="email" placeholder="Votre email" aria-label="Votre email" /><button type="button" onclick="sAbonner()">OK</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom"><div class="container"><span>© 2026 SUNUMARKET — 🇸🇳 Fait avec ❤️ au Sénégal</span><span>Politique de confidentialité · CGU · <a href="#" onclick="ouvrirAdmin(); return false;" style="color: inherit;">Administration</a></span></div></div>
+  </footer>
+
+  <div id="toastContainer"></div>
+
+  <!-- MODALS -->
+  <div class="modal-overlay" id="modalAuth">
+    <div class="modal modal-auth">
+      <button class="modal-close" onclick="fermerModal('modalAuth')">✕</button>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuthTab('connexion',this)">Se connecter</button>
+        <button class="auth-tab" onclick="switchAuthTab('inscription',this)">S'inscrire</button>
+      </div>
+      <div id="formConnexion" class="auth-form">
+        <h2>Bon retour 👋</h2>
+        <div class="form-group"><label for="loginEmail">Email ou téléphone</label><input type="text" id="loginEmail" placeholder="mamadou@email.com ou +221 77..." /></div>
+        <div class="form-group"><label for="loginPwd">Mot de passe</label><input type="password" id="loginPwd" placeholder="••••••••" /></div>
+        <a href="#" class="forgot-password">Mot de passe oublié ?</a>
+        <button type="button" class="btn-auth" onclick="simulerConnexion()">Se connecter</button>
+        <div class="auth-divider"><span>ou</span></div>
+        <button type="button" class="btn-wave" onclick="connexionWave()"><span>💙</span> Continuer avec Wave</button>
+      </div>
+      <div id="formInscription" class="auth-form" style="display:none">
+        <h2>Créez votre compte 🚀</h2>
+        <div class="form-group"><label for="regNom">Nom complet</label><input type="text" id="regNom" placeholder="Mamadou Diallo" /></div>
+        <div class="form-group"><label for="regTel">Téléphone (WhatsApp)</label><input type="tel" id="regTel" placeholder="+221 77 xxx xx xx" /></div>
+        <div class="form-group"><label for="regEmail">Email</label><input type="email" id="regEmail" placeholder="mamadou@email.com" /></div>
+        <div class="form-group"><label for="regPwd">Mot de passe</label><input type="password" id="regPwd" placeholder="Minimum 8 caractères" /></div>
+        <div class="form-group"><label for="regRole">Je suis</label><select id="regRole"><option>Acheteur</option><option>Vendeur particulier</option><option>Vendeur professionnel</option></select></div>
+        <button type="button" class="btn-auth" onclick="simulerInscription()">Créer mon compte gratuitement</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalVendre">
+    <div class="modal modal-vendre">
+      <button class="modal-close" onclick="fermerModal('modalVendre')">✕</button>
+      <h2>📦 Publier une annonce</h2>
+      <div class="form-steps"><div class="step active" id="step1">1. Produit</div><div class="step" id="step2">2. Photos</div><div class="step" id="step3">3. Prix</div><div class="step" id="step4">4. Publier</div></div>
+      <div class="form-group"><label>Titre de l'annonce *</label><input type="text" id="titreProduit" placeholder="Ex: iPhone 14 Pro 256Go, couleur noire" maxlength="100" oninput="document.getElementById('titreCount').textContent=this.value.length+'/100'" /><small id="titreCount">0/100</small></div>
+      <div class="form-row">
+        <div class="form-group"><label for="categorieProduit">Catégorie *</label><select id="categorieProduit"><option value="">Sélectionner...</option><option value="electronique">📱 Électronique</option><option value="vetements">👗 Mode & Vêtements</option><option value="maison">🏡 Maison & Déco</option><option value="vehicules">🚗 Véhicules</option><option value="alimentation">🥘 Alimentation</option><option value="services">🛠 Services</option><option value="immobilier">🏢 Immobilier</option></select></div>
+        <div class="form-group"><label for="etatProduit">État</label><select id="etatProduit"><option>Neuf</option><option>Très bon état</option><option>Bon état</option><option>Acceptable</option></select></div>
+      </div>
+      <div class="form-group"><label for="descriptionProduit">Description *</label><textarea id="descriptionProduit" placeholder="Décrivez votre produit en détail : caractéristiques, raison de la vente, état..." rows="4"></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label for="prixProduit">Prix (F CFA) *</label><input type="number" id="prixProduit" placeholder="Ex: 450000" min="0" /></div>
+        <div class="form-group"><label for="villeProduit">Ville *</label><select id="villeProduit"><option>Dakar</option><option>Thiès</option><option>Saint-Louis</option><option>Ziguinchor</option><option>Kaolack</option><option>Touba</option><option>Mbour</option></select></div>
+      </div>
+      <div class="form-group"><label for="whatsappProduit">Numéro WhatsApp</label><input type="tel" id="whatsappProduit" placeholder="+221 77 xxx xx xx" /></div>
+      <div class="form-group">
+        <label>Options de boost (optionnel)</label>
+        <div class="boost-options">
+          <label class="boost-option"><input type="radio" name="boost" value="aucun" checked /><span>Gratuit — Standard</span></label>
+          <label class="boost-option"><input type="radio" name="boost" value="boost_7" /><span>🚀 Boost 7 jours — 5 000 F</span></label>
+          <label class="boost-option"><input type="radio" name="boost" value="boost_30" /><span>⭐ Boost 30 jours — 15 000 F</span></label>
+        </div>
+      </div>
+      <button type="button" class="btn-auth" onclick="publierAnnonce()">Publier l'annonce 🚀</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalPanier">
+    <div class="modal modal-panier">
+      <button class="modal-close" onclick="fermerModal('modalPanier')">✕</button>
+      <h2>🛒 Mon Panier</h2>
+      <div id="panierContenu"></div>
+      <div class="panier-total" id="panierTotal" style="display:none">
+        <div class="total-line"><span>Total</span><span id="totalPrix">0 F</span></div>
+        <button type="button" class="btn-auth" onclick="passerCommande()">Passer la commande →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalProduit">
+    <div class="modal modal-produit">
+      <button class="modal-close" onclick="fermerModal('modalProduit')">✕</button>
+      <div id="modalProduitContenu"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalFiltres">
+    <div class="modal modal-filtres">
+      <button class="modal-close" onclick="fermerModal('modalFiltres')">✕</button>
+      <h2>🎛 Filtres avancés</h2>
+      <div class="form-group"><label for="prixMin">Prix minimum (F CFA)</label><input type="range" id="prixMin" min="0" max="10000000" step="5000" value="0" oninput="document.getElementById('prixMinVal').textContent=formaterPrixJS(this.value)" aria-label="Prix minimum" /><span id="prixMinVal">0 F</span></div>
+      <div class="form-group"><label for="prixMax">Prix maximum (F CFA)</label><input type="range" id="prixMax" min="0" max="10000000" step="5000" value="10000000" oninput="document.getElementById('prixMaxVal').textContent=formaterPrixJS(this.value)" aria-label="Prix maximum" /><span id="prixMaxVal">10 000 000 F</span></div>
+      <div class="form-group"><label for="filtreVille">Ville</label><select id="filtreVille"><option value="">Toutes les villes</option><option>Dakar</option><option>Thiès</option><option>Saint-Louis</option><option>Ziguinchor</option><option>Kaolack</option></select></div>
+      <div class="form-group"><span class="form-label">État du produit</span><div class="checkbox-group"><label><input type="checkbox" checked /> Neuf</label><label><input type="checkbox" checked /> Très bon état</label><label><input type="checkbox" checked /> Bon état</label><label><input type="checkbox" /> Acceptable</label></div></div>
+      <div class="form-group"><label><input type="checkbox" id="filtreVerifie" /> Vendeurs vérifiés uniquement</label></div>
+      <button type="button" class="btn-auth" onclick="appliquerFiltres()">Appliquer les filtres</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalPaiement">
+    <div class="modal modal-paiement">
+      <button class="modal-close" onclick="fermerModal('modalPaiement')">✕</button>
+      <h2>💳 Choisir le paiement</h2>
+      <div class="payment-options">
+        <button class="payment-option" onclick="payerAvec('Wave')"><span class="po-icon">💙</span><div><b>Wave</b><span>Paiement instantané</span></div><span class="po-arrow">→</span></button>
+        <button class="payment-option" onclick="payerAvec('Orange Money')"><span class="po-icon">🟠</span><div><b>Orange Money</b><span>Paiement mobile</span></div><span class="po-arrow">→</span></button>
+        <button class="payment-option" onclick="payerAvec('Carte bancaire')"><span class="po-icon">💳</span><div><b>Carte bancaire</b><span>Visa / Mastercard</span></div><span class="po-arrow">→</span></button>
+        <button class="payment-option" onclick="payerAvec('PayDunya')"><span class="po-icon">🌍</span><div><b>PayDunya</b><span>Multicanal Afrique</span></div><span class="po-arrow">→</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalVille">
+    <div class="modal modal-ville">
+      <button class="modal-close" onclick="fermerModal('modalVille')">✕</button>
+      <h2>📍 Choisir votre ville</h2>
+      <div class="villes-grid">
+        <button class="ville-btn" onclick="choisirVille('Dakar')">🏙 Dakar</button>
+        <button class="ville-btn" onclick="choisirVille('Thiès')">🌿 Thiès</button>
+        <button class="ville-btn" onclick="choisirVille('Saint-Louis')">🌊 Saint-Louis</button>
+        <button class="ville-btn" onclick="choisirVille('Ziguinchor')">🌴 Ziguinchor</button>
+        <button class="ville-btn" onclick="choisirVille('Kaolack')">🏛 Kaolack</button>
+        <button class="ville-btn" onclick="choisirVille('Touba')">🕌 Touba</button>
+        <button class="ville-btn" onclick="choisirVille('Mbour')">🏖 Mbour</button>
+        <button class="ville-btn" onclick="choisirVille('Diourbel')">🌾 Diourbel</button>
+        <button class="ville-btn" onclick="choisirVille('Louga')">🌵 Louga</button>
+        <button class="ville-btn" onclick="choisirVille('Tambacounda')">🦁 Tambacounda</button>
+        <button class="ville-btn" onclick="choisirVille('Kolda')">🌿 Kolda</button>
+        <button class="ville-btn" onclick="choisirVille('Matam')">🏔 Matam</button>
+        <button class="ville-btn ville-btn-all" onclick="choisirVille('Tout le Sénégal')">🇸🇳 Tout le Sénégal</button>
+      </div>
+    </div>
+  </div>
+
+  <a href="https://wa.me/221770000000" target="_blank" rel="noopener noreferrer" class="whatsapp-float" aria-label="Support WhatsApp">💬</a>
+  
+  <!-- ADMIN DASHBOARD (caché par défaut) -->
+  <div class="modal-overlay" id="modalAdmin">
+    <div class="modal modal-admin" style="max-width: 900px;">
+      <button class="modal-close" onclick="fermerModal('modalAdmin')">✕</button>
+      <h2>👨‍💼 Administration SUNUMARKET</h2>
+      
+      <!-- Stats globales -->
+      <div class="admin-stats-grid">
+        <div class="admin-stat-card admin-stat-revenus">
+          <div class="admin-stat-icon">💰</div>
+          <div class="admin-stat-value" id="adminRevenus">0 F</div>
+          <div class="admin-stat-label">Revenus totaux</div>
+        </div>
+        <div class="admin-stat-card admin-stat-boosts">
+          <div class="admin-stat-icon">🚀</div>
+          <div class="admin-stat-value" id="adminBoosts">0</div>
+          <div class="admin-stat-label">Annonces boostées</div>
+        </div>
+        <div class="admin-stat-card admin-stat-premium">
+          <div class="admin-stat-icon">🏪</div>
+          <div class="admin-stat-value" id="adminPremium">0</div>
+          <div class="admin-stat-label">Boutiques Premium</div>
+        </div>
+        <div class="admin-stat-card admin-stat-users">
+          <div class="admin-stat-icon">👥</div>
+          <div class="admin-stat-value" id="adminUsers">0</div>
+          <div class="admin-stat-label">Utilisateurs</div>
+        </div>
+      </div>
+
+      <!-- Tabs Admin -->
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchAdminTab('boosts', this)">🚀 Annonces boostées</button>
+        <button class="admin-tab" onclick="switchAdminTab('paiements', this)">💰 Paiements</button>
+        <button class="admin-tab" onclick="switchAdminTab('utilisateurs', this)">👥 Utilisateurs</button>
+      </div>
+
+      <!-- Contenu des tabs -->
+      <div id="adminBoostsTab">
+        <h3>Annonces avec boost actif</h3>
+        <div id="adminBoostsList" class="admin-list"></div>
+      </div>
+
+      <div id="adminPaiementsTab" style="display: none;">
+        <h3>Historique des paiements</h3>
+        <div id="adminPaiementsList" class="admin-list"></div>
+      </div>
+
+      <div id="adminUsersTab" style="display: none;">
+        <h3>Utilisateurs inscrits</h3>
+        <div id="adminUsersList" class="admin-list"></div>
+      </div>
+    </div>
+  </div>
+  
+  <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+  <script src="script.js" defer></script>
+
+  <!-- FIREBASE CONFIGURATION (CDN VERSION) -->
+  <script type="module">
+    // Importer Firebase depuis CDN (pas besoin de npm install)
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+    import { getFirestore } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+    import { getAuth } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
+    import { getStorage } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js';
+    // Note: analytics n'est pas nécessaire pour votre marketplace
+    
+    // VOTRE CONFIGURATION COPIÉE
+    const firebaseConfig = {
+      apiKey: "AIzaSyBI0lO59MbFCMDd9Wghkj0ub6gB9XSC_Dg",
+      authDomain: "sunumarket-senegal.firebaseapp.com",
+      projectId: "sunumarket-senegal",
+      storageBucket: "sunumarket-senegal.firebasestorage.app",
+      messagingSenderId: "338890987654",
+      appId: "1:338890987654:web:f4f21e4c63131022ab5907",
+      measurementId: "G-N2YM5GRMGB"
+    };
+
+    // Initialiser Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    const storage = getStorage(app);
+    
+    // Rendre disponible globalement pour tout votre site
+    window.db = db;
+    window.auth = auth;
+    window.storage = storage;
+    
+    console.log("✅ Firebase connecté avec succès !");
+    console.log("📦 Project:", firebaseConfig.projectId);
+  </script>
+</body>
+</html>

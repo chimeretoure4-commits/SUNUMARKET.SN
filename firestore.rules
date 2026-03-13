@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Règles pour les utilisateurs
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Règles pour les produits
+    match /produits/{produitId} {
+      allow read: if true;  // Tout le monde peut lire
+      allow create: if request.auth != null;  // Connectés peuvent créer
+      allow update: if request.auth != null && 
+        (resource.data.vendeurId == request.auth.uid || 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+      allow delete: if request.auth != null && 
+        (resource.data.vendeurId == request.auth.uid || 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+    }
+    
+    // Règles pour les transactions
+    match /transactions/{transactionId} {
+      allow read, write: if request.auth != null && 
+        (resource.data.utilisateurId == request.auth.uid || 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+    }
+  }
+}
